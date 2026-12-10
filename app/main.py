@@ -23,3 +23,10 @@ async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+def main() -> None:
+    pass
+
+if __name__ == "__main__":
+    main()
