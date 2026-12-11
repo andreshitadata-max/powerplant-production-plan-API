@@ -3,7 +3,7 @@ from itertools import product
 
 from app.schema_validation import Fuels, PowerPlant, ProductionRequest
 
-MAX_PLANTS = 20  # las combinaciones crecen como 2^n
+MAX_PLANTS = 20  # limit for the number of powerplants to avoid combinatorial explosion
 
 
 class ProductionPlanError(Exception):
