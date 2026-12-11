@@ -1,14 +1,13 @@
 import logging
-from app.logging_config import setup_logging
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 
-from fastapi import HTTPException
+from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
-from app.schema_validation import ProductionRequest
-
+from app.logging_config import setup_logging
+from app.power_calculator import ProductionPlanError, production_plan
+from app.schema_validation import PlantProduction, ProductionRequest
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -36,9 +35,15 @@ async def validation_error(request: Request, exc: RequestValidationError):
     return await request_validation_exception_handler(request, exc)  # respond 422
 
 
-@app.post("/productionplan")
-def production_plan(payload: ProductionRequest):
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+@app.exception_handler(ProductionPlanError)
+async def plan_error(request: Request, exc: ProductionPlanError) -> JSONResponse:
+    logger.error("Production plan failed: %s", exc)
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+
+@app.post("/productionplan", response_model=list[PlantProduction])
+def productionplan(payload: ProductionRequest):
+    return production_plan(payload)
 
 
 def main() -> None:
